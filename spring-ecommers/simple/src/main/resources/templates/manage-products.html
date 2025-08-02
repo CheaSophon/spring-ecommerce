@@ -1,0 +1,468 @@
+<!-- src/main/resources/templates/manage-products.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - ShopEasy</title>
+    <style>
+        /* Include all your existing CSS styles here */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        /* Header */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4e54c8;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #4e54c8;
+        }
+        .nav-icons {
+            display: flex;
+            align-items: center;
+        }
+        .nav-icons a {
+            margin-left: 1.5rem;
+            color: #333;
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+        .search-bar {
+            display: flex;
+            margin: 0 1.5rem;
+        }
+        .search-bar input {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            width: 250px;
+        }
+        .search-bar button {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        /* Manage Products Section */
+        .manage-products {
+            padding: 3rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .manage-products h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .product-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .btn-submit {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover {
+            background: #3a40b0;
+        }
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-edit:hover {
+            background: #d35400;
+        }
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .products-table th, .products-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .products-table th {
+            background: #4e54c8;
+            color: white;
+        }
+        .products-table tr:hover {
+            background: #f8f9fa;
+        }
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            padding: 3rem 5%;
+            margin-top: 3rem;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+        .footer-column ul {
+            list-style: none;
+        }
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+        .footer-column ul li a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-column ul li a:hover {
+            color: white;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid #555;
+            color: #aaa;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            .nav-links {
+                margin: 1rem 0;
+            }
+            .search-bar {
+                margin: 1rem 0;
+                width: 100%;
+            }
+            .search-bar input {
+                width: 100%;
+            }
+            .products-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">ShopEasy</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="#">Categories</a></li>
+                <li><a href="#">Deals</a></li>
+                <li><a href="#">About</a></li>
+                <!-- <li><a href="#">Contact</a></li> -->
+                <li><a href="/manage-products">Manage Products</a></li>
+            </ul>
+            <div class="nav-icons">
+                <form class="search-bar">
+                    <input type="text" placeholder="Search products..." name="query">
+                    <button type="submit">🔍</button>
+                </form>
+                <a href="/cart">🛒</a>
+                <a href="/login">👤</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Manage Products Section -->
+    <section class="manage-products">
+        <h2>Manage Products</h2>
+
+        <!-- Display Messages -->
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Product Form -->
+        <div class="product-form">
+            <h3>Add/Edit Product</h3>
+            <form id="productForm" th:action="@{/manage-products/add}" method="post">
+                <input type="hidden" id="productId" name="id" th:value="${product != null ? product.id : ''}">
+                <div class="form-group">
+                    <label for="productName">Name:</label>
+                    <input type="text" id="productName" name="name" th:value="${product != null ? product.name : ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description:</label>
+                    <textarea id="productDescription" name="description" rows="3" th:text="${product != null ? product.description : ''}"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Price ($):</label>
+                    <input type="number" id="productPrice" name="price" step="0.01" min="0" th:value="${product != null ? product.price : ''}" required>
+                </div>
+                <div class="form-group">
+                    <label for="productImageUrl">Image URL:</label>
+                    <input type="text" id="productImageUrl" name="imageUrl" th:value="${product != null ? product.imageUrl : ''}">
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category:</label>
+                    <input type="text" id="productCategory" name="category" th:value="${product != null ? product.category : ''}">
+                </div>
+                <div class="form-group">
+                    <label for="productStockQuantity">Stock Quantity:</label>
+                    <input type="number" id="productStockQuantity" name="stockQuantity" min="0" th:value="${product != null ? product.stockQuantity : ''}" required>
+                </div>
+                <button type="submit" class="btn-submit">Add Product</button>
+                <button type="button" id="resetForm" class="btn-submit" style="background: #6c757d; margin-left: 10px;">Reset</button>
+            </form>
+        </div>
+
+        <!-- Products List -->
+        <h3>Existing Products</h3>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.id}">1</td>
+                    <td th:text="${product.name}">Product Name</td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</td>
+                    <td th:text="${product.category}">Category</td>
+                    <td th:text="${product.stockQuantity}">0</td>
+                    <td>
+                        <a href="#" class="btn-edit"
+                           th:data-id="${product.id}"
+                           th:data-name="${product.name}"
+                           th:data-description="${product.description}"
+                           th:data-price="${product.price}"
+                           th:data-image-url="${product.imageUrl}"
+                           th:data-category="${product.category}"
+                           th:data-stock-quantity="${product.stockQuantity}">Edit</a>
+                        <form th:action="@{'/manage-products/delete/' + ${product.id}}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-delete" onclick="return confirm('Are you sure you want to delete this product?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>ShopEasy</h3>
+                <p>Your trusted online shopping destination with quality products at competitive prices.</p>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="#">Products</a></li>
+                    <li><a href="#">Categories</a></li>
+                    <li><a href="#">Deals</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                    <li><a href="#">Returns & Refunds</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact Info</h3>
+                <ul>
+                    <li>Email: info@shopeasy.com</li>
+                    <li>Phone: (123) 456-7890</li>
+                    <li>Address: 123 Shopping St, Retail City</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 ShopEasy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Product form handling
+            const productForm = document.getElementById('productForm');
+            if (productForm) {
+                // Edit button functionality
+                const editButtons = document.querySelectorAll('.btn-edit');
+                editButtons.forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const productId = this.dataset.id;
+                        const productName = this.dataset.name;
+                        const productDescription = this.dataset.description;
+                        const productPrice = this.dataset.price;
+                        const productImageUrl = this.dataset.imageUrl;
+                        const productCategory = this.dataset.category;
+                        const productStockQuantity = this.dataset.stockQuantity;
+
+                        // Populate form fields
+                        document.getElementById('productId').value = productId;
+                        document.getElementById('productName').value = productName;
+                        document.getElementById('productDescription').value = productDescription;
+                        document.getElementById('productPrice').value = productPrice;
+                        document.getElementById('productImageUrl').value = productImageUrl;
+                        document.getElementById('productCategory').value = productCategory;
+                        document.getElementById('productStockQuantity').value = productStockQuantity;
+
+                        // Change form action and submit button text
+                        productForm.action = "/manage-products/update";
+                        document.querySelector('.btn-submit').textContent = "Update Product";
+
+                        // Scroll to form
+                        productForm.scrollIntoView({ behavior: 'smooth' });
+                    });
+                });
+
+                // Reset form functionality
+                const resetButton = document.getElementById('resetForm');
+                if (resetButton) {
+                    resetButton.addEventListener('click', function() {
+                        productForm.reset();
+                        document.getElementById('productId').value = "";
+                        productForm.action = "/manage-products/add";
+                        document.querySelector('.btn-submit').textContent = "Add Product";
+                    });
+                }
+            }
+
+            // Add to cart functionality (from index.html)
+            const addToCartButtons = document.querySelectorAll('.btn-cart');
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const productCard = this.closest('.product-card');
+                    const productName = productCard.querySelector('.product-title').textContent;
+                    alert(`${productName} added to cart!`);
+                });
+            });
+
+            // Category filtering (from index.html)
+            const categoryItems = document.querySelectorAll('.category-item');
+            categoryItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const category = this.textContent;
+                    alert(`Filtering by category: ${category}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

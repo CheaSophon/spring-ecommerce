@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product != null and product.id != null} ? 'Edit Product' : 'Add Product'">Add Product - ShopEasy</title>
+    <style>
+        /* Include your existing CSS styles here - reusing the same as above */
+         * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        /* Header */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4e54c8;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #4e54c8;
+        }
+        .nav-icons {
+            display: flex;
+            align-items: center;
+        }
+        .nav-icons a {
+            margin-left: 1.5rem;
+            color: #333;
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+        .search-bar {
+            display: flex;
+            margin: 0 1.5rem;
+        }
+        .search-bar input {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            width: 250px;
+        }
+        .search-bar button {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        /* Manage Products Section */
+        .manage-products {
+            padding: 3rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .manage-products h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .product-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .image-preview {
+             max-width: 200px;
+             margin-top: 10px;
+             display: block; /* Ensure it behaves like a block element */
+         }
+        .btn-submit {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover {
+            background: #3a40b0;
+        }
+         .btn-cancel {
+             background: #6c757d; /* Gray color */
+             color: white;
+             border: none;
+             padding: 0.8rem 1.5rem;
+             border-radius: 4px;
+             font-size: 1rem;
+             font-weight: 600;
+             cursor: pointer;
+             transition: background 0.3s;
+             text-decoration: none; /* Remove underline from link */
+             display: inline-block; /* Make it behave like a button */
+             text-align: center; /* Center text */
+             margin-left: 10px; /* Space between buttons */
+         }
+         .btn-cancel:hover {
+             background: #5a6268; /* Darker gray on hover */
+         }
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            padding: 3rem 5%;
+            margin-top: 3rem;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+        .footer-column ul {
+            list-style: none;
+        }
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+        .footer-column ul li a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-column ul li a:hover {
+            color: white;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid #555;
+            color: #aaa;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            .nav-links {
+                margin: 1rem 0;
+            }
+            .search-bar {
+                margin: 1rem 0;
+                width: 100%;
+            }
+            .search-bar input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">ShopEasy</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="#">Categories</a></li>
+                <li><a href="#">Deals</a></li>
+                <li><a href="#">About</a></li>
+                 <li><a href="/manage-products">Manage Products</a></li> <!-- Link back to list -->
+            </ul>
+            <div class="nav-icons">
+                <form class="search-bar">
+                    <input type="text" placeholder="Search products..." name="query">
+                    <button type="submit">🔍</button>
+                </form>
+                <a href="/cart">🛒</a>
+                <a href="/login">👤</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Manage Products Section -->
+    <section class="manage-products">
+        <h2 th:text="${product != null and product.id != null} ? 'Edit Product' : 'Add New Product'">Add New Product</h2>
+
+        <!-- Display Messages -->
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Product Form for Adding/Editing -->
+        <div class="product-form">
+            <h3 th:text="${product != null and product.id != null} ? 'Update Product Details' : 'Add New Product Details'">Add New Product Details</h3>
+            <!-- Note: Action points to add endpoint, method is POST, and enctype is for file upload -->
+            <!-- Use Thymeleaf object binding for convenience if editing -->
+            <form id="productForm" th:action="@{/manage-products/save}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+                <!-- Hidden input for Product ID (used for editing) -->
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" th:field="*{name}" id="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea th:field="*{description}" id="description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price ($):</label>
+                    <input type="number" th:field="*{price}" id="price" step="0.01" min="0" required>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="form-group">
+                    <label for="imageFile">Image:</label>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*"
+                           th:required="${product == null or product.id == null}">
+                    <!-- Show current image if editing and exists -->
+                    <div th:if="${product != null and product.id != null and product.imageUrl}" class="form-group">
+                        <label>Current Image:</label><br>
+                        <img th:src="@{${product.imageUrl}}" alt="Current Product Image" class="image-preview">
+                    </div>
+                    <!-- Preview for new image -->
+                    <img id="imagePreview" src="#" alt="Image Preview" class="image-preview" style="display: none;">
+                </div>
+
+                 <!-- Category Selection -->
+                <div class="form-group">
+                    <label for="category">Category:</label>
+                    <!-- Assuming you pass a list of categories from the controller -->
+                    <select th:field="*{category}" id="category" required>
+                        <option value="">Select Category</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="stockQuantity">Stock Quantity:</label>
+                    <input type="number" th:field="*{stockQuantity}" id="stockQuantity" min="0" required>
+                </div>
+
+                <button type="submit" class="btn-submit"
+                        th:text="${product != null and product.id != null} ? 'Update Product' : 'Add Product'">
+                    Add Product
+                </button>
+                 <a href="/manage-products" class="btn-cancel">Cancel</a>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <!-- ... (Keep your existing footer content) ... -->
+         <div class="footer-content">
+            <div class="footer-column">
+                <h3>ShopEasy</h3>
+                <p>Your trusted online shopping destination with quality products at competitive prices.</p>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="#">Products</a></li>
+                    <li><a href="#">Categories</a></li>
+                    <li><a href="#">Deals</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                    <li><a href="#">Returns & Refunds</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact Info</h3>
+                <ul>
+                    <li>Email: info@shopeasy.com</li>
+                    <li>Phone: (123) 456-7890</li>
+                    <li>Address: 123 Shopping St, Retail City</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 ShopEasy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+         // Image Preview Script
+        document.getElementById('imageFile').addEventListener('change', function(event) {
+            const input = event.target;
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block'; // Show the preview
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                 preview.src = '#';
+                 preview.style.display = 'none'; // Hide if no file selected
+            }
+        });
+    </script>
+</body>
+</html>
